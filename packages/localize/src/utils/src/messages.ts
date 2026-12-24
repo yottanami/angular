@@ -251,10 +251,14 @@ export function parseMetadata(cooked: string, raw: string): MessageMetadata {
   } else {
     const [meaningDescAndId, ...legacyIds] = block.split(LEGACY_ID_INDICATOR);
     const [meaningAndDesc, customId] = meaningDescAndId.split(ID_SEPARATOR, 2);
-    let [meaning, description]: (string | undefined)[] = meaningAndDesc.split(MEANING_SEPARATOR, 2);
-    if (description === undefined) {
-      description = meaning;
-      meaning = undefined;
+    const separatorIndex = meaningAndDesc.indexOf(MEANING_SEPARATOR);
+    let meaning: string | undefined;
+    let description: string | undefined;
+    if (separatorIndex === -1) {
+      description = meaningAndDesc;
+    } else {
+      meaning = meaningAndDesc.slice(0, separatorIndex);
+      description = meaningAndDesc.slice(separatorIndex + MEANING_SEPARATOR.length);
     }
     if (description === '') {
       description = undefined;
