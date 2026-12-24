@@ -311,5 +311,29 @@ describe('messages utils', () => {
         parseMetadata(':part of the message:abc def', '\\:part of the message:abc def'),
       ).toEqual({text: ':part of the message:abc def'});
     });
+
+    it('should keep any further pipes in the description', () => {
+      expect(
+        parseMetadata(':meaning|desc a|desc b:abc def', ':meaning|desc a|desc b:abc def'),
+      ).toEqual({
+        text: 'abc def',
+        meaning: 'meaning',
+        description: 'desc a|desc b',
+        customId: undefined,
+        legacyIds: [],
+      });
+      expect(
+        parseMetadata(
+          ':meaning|Shown in A | B layout@@message-id:abc def',
+          ':meaning|Shown in A | B layout@@message-id:abc def',
+        ),
+      ).toEqual({
+        text: 'abc def',
+        meaning: 'meaning',
+        description: 'Shown in A | B layout',
+        customId: 'message-id',
+        legacyIds: [],
+      });
+    });
   });
 });
